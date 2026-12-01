@@ -16,11 +16,11 @@ extern "js" fn checked_to_canvas_gradient(
   #| (value) => value instanceof CanvasGradient ? value : null
 
 ///|
-pub impl @js.Cast for CanvasGradient with into(value) {
+pub impl @js.Cast for CanvasGradient with fn into(value) {
   checked_to_canvas_gradient(value).to_option()
 }
 
 ///|
-pub impl @js.Cast for CanvasGradient with from(value) {
+pub impl @js.Cast for CanvasGradient with fn from(value) {
   @js.Value::cast_from(value)
 }

@@ -6,12 +6,12 @@ type ClipboardEvent
 pub impl IsEvent for ClipboardEvent
 
 ///|
-pub impl @js.Cast for ClipboardEvent with into(value) {
-  value |> ffi_to_clipboard_event |> _.to_option()
+pub impl @js.Cast for ClipboardEvent with fn into(value) {
+  (value |> ffi_to_clipboard_event).to_option()
 }
 
 ///|
-pub impl @js.Cast for ClipboardEvent with from(value) {
+pub impl @js.Cast for ClipboardEvent with fn from(value) {
   value |> js_identity
 }
 

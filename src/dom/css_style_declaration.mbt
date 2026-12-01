@@ -10,24 +10,29 @@ type CSSStyleDeclaration
 type CSSRule
 
 ///|
-pub impl @js.Cast for CSSStyleDeclaration with into(value) {
-  value |> ffi_to_css_style_declaration |> _.to_option()
+pub impl @js.Cast for CSSStyleDeclaration with fn into(value) {
+  (value |> ffi_to_css_style_declaration).to_option()
 }
 
 ///|
-pub impl @js.Cast for CSSStyleDeclaration with from(value) {
+pub impl @js.Cast for CSSStyleDeclaration with fn from(value) {
   value |> js_identity
 }
 
 ///|
 /// Same as `get_property_value`
-pub fn CSSStyleDeclaration::op_get(self : Self, property : String) -> String {
+#alias("_[_]")
+pub fn CSSStyleDeclaration::get_indexed_property(
+  self : Self,
+  property : String,
+) -> String {
   self.get_property_value(property)
 }
 
 ///|
 /// Same as `set_property`
-pub fn CSSStyleDeclaration::op_set(
+#alias("_[_]=_")
+pub fn CSSStyleDeclaration::set_indexed_property(
   self : Self,
   property : String,
   value : String,
@@ -48,7 +53,7 @@ pub extern "js" fn CSSStyleDeclaration::set_css_text(
 
 ///|
 /// The number of properties.
-pub extern "js" fn CSSStyleDeclaration::get_length(self : Self) -> Int = "(self) => self.length"
+pub extern "js" fn CSSStyleDeclaration::get_length(self : Self) -> Int32 = "(self) => self.length"
 
 ///|
 /// The containing CSSRule.
@@ -85,7 +90,7 @@ pub extern "js" fn CSSStyleDeclaration::get_property_value(
 /// Returns a CSS property name by its index, or the empty string if the index is out-of-bounds.
 pub extern "js" fn CSSStyleDeclaration::item(
   self : Self,
-  index : Int,
+  index : Int32,
 ) -> String = "(self, index) => self.item(index)"
 
 ///|

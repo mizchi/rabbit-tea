@@ -6,12 +6,12 @@ type HTMLInputElement
 pub impl IsEventTarget for HTMLInputElement
 
 ///|
-pub impl @js.Cast for HTMLInputElement with into(value) {
-  value |> ffi_to_html_input_element |> _.to_option()
+pub impl @js.Cast for HTMLInputElement with fn into(value) {
+  (value |> ffi_to_html_input_element).to_option()
 }
 
 ///|
-pub impl @js.Cast for HTMLInputElement with from(value) {
+pub impl @js.Cast for HTMLInputElement with fn from(value) {
   value |> js_identity
 }
 

@@ -1,14 +1,14 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "Yoorkin/rabbit-tea/clipboard"
 
-import(
-  "Yoorkin/rabbit-tea/cmd"
-)
+import {
+  "Yoorkin/rabbit-tea/cmd",
+}
 
 // Values
-fn[M] copy(Item, copied? : M, failed? : (String) -> M) -> @cmd.Cmd[M]
+pub fn[M] copy(Item, copied? : M, failed? : (String) -> M) -> @cmd.Cmd[M]
 
-fn[M] paste(pasted~ : (Item) -> M, failed? : (String) -> M) -> @cmd.Cmd[M]
+pub fn[M] paste(pasted~ : (Item) -> M, failed? : (String) -> M) -> @cmd.Cmd[M]
 
 // Errors
 
@@ -20,4 +20,3 @@ pub(all) enum Item {
 // Type aliases
 
 // Traits
-

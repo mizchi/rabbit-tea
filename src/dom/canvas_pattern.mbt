@@ -9,12 +9,12 @@ extern "js" fn checked_to_canvas_pattern(
   #| (value) => value instanceof CanvasPattern ? value : null
 
 ///|
-pub impl @js.Cast for CanvasPattern with into(value) {
+pub impl @js.Cast for CanvasPattern with fn into(value) {
   checked_to_canvas_pattern(value).to_option()
 }
 
 ///|
-pub impl @js.Cast for CanvasPattern with from(value) {
+pub impl @js.Cast for CanvasPattern with fn from(value) {
   @js.Value::cast_from(value)
 }
 

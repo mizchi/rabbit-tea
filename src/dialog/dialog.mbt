@@ -2,7 +2,7 @@
 /// Create a command to show a dialog.
 /// 
 /// The `modal` argument determines whether the dialog is modal or not.
-pub fn[M] show(id : String, modal? : Bool = true) -> Cmd[M] {
+pub fn[M] show(id : String, modal~ : Bool = true) -> Cmd[M] {
   _ => {
     let dialog = @dom.document()
       .get_element_by_id(id)

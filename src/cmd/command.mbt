@@ -13,7 +13,7 @@ pub fn[M] Events::new(
   on_url_request : (@url.UrlRequest) -> Unit,
   on_update : (M) -> Unit,
 ) -> Events[M] {
-  { on_url_changed, on_url_request, on_update }
+  { on_url_changed, on_url_request, on_update, }
 }
 
 ///|
@@ -52,17 +52,17 @@ pub fn[M] Events::trigger_update(self : Events[M], msg : M) -> Unit {
 ///     set_timeout(() => { events.trigger_update(msg) }, ms)
 ///   })
 /// } 
-/// 
+///
 /// extern "js" fn set_timeout(f : () -> Unit, ms : Int) = "(f,ms) => setTimeout(f, ms)"
 /// ```
 pub(all) struct Cmd[M]((Events[M]) -> Unit)
 
 ///|
-pub typealias Cmd as Command
+pub type Command[Message] = Cmd[Message]
 
 ///|
 /// Map the messages in the command to another type.
-pub fn[A, B] map(self : Cmd[A], f : (A) -> B) -> Cmd[B] {
+pub fn[A, B] Cmd::map(self : Cmd[A], f : (A) -> B) -> Cmd[B] {
   Cmd(events => {
     let predef = {
       on_url_changed: events.on_url_changed,
@@ -83,7 +83,7 @@ pub fn[M] none() -> Cmd[M] {
 ///|
 /// Create a command that runs multiple commands.
 pub fn[M] batch(xs : Array[Cmd[M]]) -> Cmd[M] {
-  Cmd(events => xs.each(cmd => cmd.inner()(events)))
+  Cmd(events => xs.each(cmd => (cmd.0)(events)))
 }
 
 ///|
@@ -110,12 +110,14 @@ pub fn[A, E : Error, M] attempt(
   msg : (Result[A, E]) -> M,
   f : async () -> A raise E,
 ) -> Cmd[M] {
-  Cmd(events => @js.async_run(() => {
-    let msg = try f() catch {
-      e => msg(Err(e))
-    } noraise {
-      r => msg(Ok(r))
-    }
-    events.trigger_update(msg)
-  }))
+  Cmd(events => {
+    @js.async_run(() => {
+      let msg = try f() catch {
+        e => msg(Err(e))
+      } noraise {
+        r => msg(Ok(r))
+      }
+      events.trigger_update(msg)
+    })
+  })
 }

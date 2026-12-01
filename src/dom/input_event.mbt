@@ -9,12 +9,12 @@ pub impl IsEvent for InputEvent
 pub impl IsUIEvent for InputEvent
 
 ///|
-pub impl @js.Cast for InputEvent with into(value) {
-  value |> ffi_to_input_event |> _.to_option()
+pub impl @js.Cast for InputEvent with fn into(value) {
+  (value |> ffi_to_input_event).to_option()
 }
 
 ///|
-pub impl @js.Cast for InputEvent with from(value) {
+pub impl @js.Cast for InputEvent with fn from(value) {
   value |> js_identity
 }
 

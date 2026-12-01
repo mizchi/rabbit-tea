@@ -3,12 +3,12 @@
 type ImageBitmap
 
 ///|
-pub impl @js.Cast for ImageBitmap with into(value) {
-  value |> ffi_to_image_bitmap |> _.to_option()
+pub impl @js.Cast for ImageBitmap with fn into(value) {
+  (value |> ffi_to_image_bitmap).to_option()
 }
 
 ///|
-pub impl @js.Cast for ImageBitmap with from(value) {
+pub impl @js.Cast for ImageBitmap with fn from(value) {
   value |> js_identity
 }
 

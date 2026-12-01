@@ -1,0 +1,8 @@
+import {
+}
+
+pkgtype(kind: "executable")
+
+options(
+  link: { "js": { "format": "iife" } },
+)

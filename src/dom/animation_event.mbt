@@ -6,12 +6,12 @@ type AnimationEvent
 pub impl IsEvent for AnimationEvent
 
 ///|
-pub impl @js.Cast for AnimationEvent with into(value) {
-  value |> ffi_to_animation_event |> _.to_option()
+pub impl @js.Cast for AnimationEvent with fn into(value) {
+  (value |> ffi_to_animation_event).to_option()
 }
 
 ///|
-pub impl @js.Cast for AnimationEvent with from(value) {
+pub impl @js.Cast for AnimationEvent with fn from(value) {
   value |> js_identity
 }
 

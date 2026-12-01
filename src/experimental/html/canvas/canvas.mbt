@@ -5,7 +5,7 @@ struct Model[Msg] {
 }
 
 ///|
-pub fn[Msg] context2d(self : Model[Msg]) -> Context2D {
+pub fn[Msg] Model::context2d(self : Model[Msg]) -> Context2D {
   self.element.get_context("2d").to0().unwrap()
 }
 
@@ -33,11 +33,13 @@ pub fn[Msg] new(
       mouseup.map(@html.on_mouse_up),
       mouseenter.map(@html.on_mouse_enter),
       mouseleave.map(@html.on_mouse_leave),
-    ].each(x => match x {
-      None => ()
-      Some(attr) => attrs.push(attr)
+    ].each(x => {
+      match x {
+        None => ()
+        Some(attr) => attrs.push(attr)
+      }
     })
-    @ref.new(Some(attrs))
+    Ref(Some(attrs))
   }
   let element = canvas.to_html_canvas_element().unwrap()
   {
@@ -52,6 +54,6 @@ pub fn[Msg] new(
 }
 
 ///|
-pub fn[Msg] to_html(self : Model[Msg]) -> @html.T[Msg] {
+pub fn[Msg] Model::to_html(self : Model[Msg]) -> @html.T[Msg] {
   self.wrapper
 }

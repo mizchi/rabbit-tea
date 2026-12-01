@@ -6,12 +6,12 @@ type HTMLCanvasElement
 pub impl IsEventTarget for HTMLCanvasElement
 
 ///|
-pub impl @js.Cast for HTMLCanvasElement with into(value) {
-  value |> ffi_to_html_canvas_element |> _.to_option()
+pub impl @js.Cast for HTMLCanvasElement with fn into(value) {
+  (value |> ffi_to_html_canvas_element).to_option()
 }
 
 ///|
-pub impl @js.Cast for HTMLCanvasElement with from(value) {
+pub impl @js.Cast for HTMLCanvasElement with fn from(value) {
   value |> js_identity
 }
 
@@ -25,10 +25,10 @@ pub impl IsElement for HTMLCanvasElement
 pub impl IsHtmlElement for HTMLCanvasElement
 
 ///|
-pub extern "js" fn HTMLCanvasElement::get_width(self : Self) -> Int = "(x) => x.width"
+pub extern "js" fn HTMLCanvasElement::get_width(self : Self) -> Int32 = "(x) => x.width"
 
 ///|
-pub extern "js" fn HTMLCanvasElement::get_height(self : Self) -> Int = "(x) => x.height"
+pub extern "js" fn HTMLCanvasElement::get_height(self : Self) -> Int32 = "(x) => x.height"
 
 ///|
 pub extern "js" fn HTMLCanvasElement::get_context(

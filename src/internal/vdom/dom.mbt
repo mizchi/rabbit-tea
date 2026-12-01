@@ -6,13 +6,13 @@ enum Node[Msg] {
     attrs~ : Array[Attribute[Msg]],
     children~ : Array[Node[Msg]],
     // Store the event listener used in real DOM
-    listeners~ : Array[(String, @dom.Listener)]
+    listeners~ : Array[(String, @dom.Listener)],
   )
   ExternalNode(
     @dom.Node,
     Ref[Array[Attribute[Msg]]?],
-    width~ : Int,
-    height~ : Int
+    width~ : Int32,
+    height~ : Int32,
   )
   Text(String)
   Nothing
@@ -22,15 +22,17 @@ enum Node[Msg] {
 /// Convert msg type of Node.
 /// 
 /// This is a expensive operation and should be used rarely.
-pub fn[A, B] map(self : Node[A], f : (A) -> B) -> Node[B] {
+pub fn[A, B] Node::map(self : Node[A], f : (A) -> B) -> Node[B] {
   match self {
     Node(tag, attrs~, children~, listeners~, namespace_uri~) => {
-      let attrs = attrs.map(_.map(f))
-      let children = children.map(_.map(f))
+      let attrs = attrs.map(attr => attr.map(f))
+      let children = children.map(child => child.map(f))
       Node(tag, attrs~, children~, listeners~, namespace_uri~)
     }
     ExternalNode(node, attrs, width~, height~) => {
-      let attrs = attrs.map(_.map(_.map(_.map(f))))
+      let attrs = attrs.map(list => {
+        list.map(style => style.map(attr => attr.map(f)))
+      })
       ExternalNode(node, attrs, width~, height~)
     }
     Text(value) => Text(value)
@@ -76,7 +78,7 @@ const NORMAL_LINK_TAG = "a"
 pub fn[Msg] link(
   attrs : Array[Attribute[Msg]],
   children : Array[Node[Msg]],
-  escape? : Bool = false,
+  escape~ : Bool = false,
 ) -> Node[Msg] {
   let tag = if escape { ESCAPED_LINK_TAG } else { NORMAL_LINK_TAG }
   node(tag, attrs, children)
@@ -86,8 +88,8 @@ pub fn[Msg] link(
 pub fn[Msg] external(
   node : @dom.Node,
   attrs : Ref[Array[Attribute[Msg]]?],
-  width~ : Int,
-  height~ : Int,
+  width~ : Int32,
+  height~ : Int32,
 ) -> Node[Msg] {
   ExternalNode(node, attrs, width~, height~)
 }
@@ -105,7 +107,7 @@ pub fn[Msg] nothing() -> Node[Msg] {
 }
 
 ///|
-struct Attribute[Msg](String,AttrValue[Msg])
+struct Attribute[Msg](String, AttrValue[Msg])
 
 ///|
 priv enum AttrValue[Msg] {
@@ -178,12 +180,6 @@ pub fn[A, B] Attribute::map(self : Attribute[A], f : (A) -> B) -> Attribute[B] {
 }
 
 ///|
-/// Get the inner tuple from Attribute
-fn[Msg] Attribute::inner(self : Attribute[Msg]) -> (String, AttrValue[Msg]) {
-  (self.0, self.1)
-}
-
-///|
 /// Create an custom event handler
 pub fn[Msg] on(event : String, handler : Handler[Msg]) -> Attribute[Msg] {
   Attribute(event, AttrEvent(handler))
@@ -225,30 +221,36 @@ fn[Msg, Model, View] Node::to_node(
     element : @dom.Element,
     generated_listeners : Array[(String, @dom.Listener)],
   ) {
-    attrs.each(x => match x {
-      Attribute(event, AttrEvent(handler)) => {
-        let listener = match handler {
-          Normal(msg) => _ => sandbox.update(msg)
-          HandleEvent(f) => event => sandbox.update(f(event))
-          Custom(msg, stop_propagation~, prevent_default~) =>
-            fn(event : @dom.Event) { // TODO: remove this annotation will cause type error, why?
-              if stop_propagation {
-                event.stop_propagation()
+    attrs.each(x => {
+      match x {
+        Attribute(event, AttrEvent(handler)) => {
+          let listener = match handler {
+            Normal(msg) => _ => sandbox.update(msg)
+            HandleEvent(f) => event => sandbox.update(f(event))
+            Custom(msg, stop_propagation~, prevent_default~) =>
+              fn(event : @dom.Event) { // TODO: remove this annotation will cause type error, why?
+                if stop_propagation {
+                  event.stop_propagation()
+                }
+                if prevent_default {
+                  event.prevent_default()
+                }
+                sandbox.update(msg)
               }
-              if prevent_default {
-                event.prevent_default()
-              }
-              sandbox.update(msg)
-            }
+          }
+          element.add_event_listener(event, listener)
+          generated_listeners.push((event, listener))
         }
-        element.add_event_listener(event, listener)
-        generated_listeners.push((event, listener))
+        Attribute(key, AttrString(value)) => element.set_attribute(key, value)
+        Attribute(key, AttrStyle(value)) =>
+          element
+          .to_html_element()
+          .unwrap()
+          .get_style()
+          .set_property(key, value)
+        Attribute(key, AttrProperty(value)) =>
+          element.set_property(key, variant_to_js_value(value))
       }
-      Attribute(key, AttrString(value)) => element.set_attribute(key, value)
-      Attribute(key, AttrStyle(value)) =>
-        element.to_html_element().unwrap().get_style().set_property(key, value)
-      Attribute(key, AttrProperty(value)) =>
-        element.set_property(key, variant_to_js_value(value))
     })
   }
 
@@ -278,11 +280,15 @@ fn[Msg, Model, View] Node::to_node(
               .unwrap()
               .to_mouse_event()
               .unwrap()
-            if not(mouse_event.get_meta_key() || mouse_event.get_ctrl_key()) {
+            if !(mouse_event.get_meta_key() || mouse_event.get_ctrl_key()) {
               event.prevent_default()
               let href = element.get_property("href")
-              guard (try? @url.parse(@dom.window().current_url())) is Ok(curr)
-              guard (try? @url.parse(href)) is Ok(next)
+              guard! (Ok(@url.parse(@dom.window().current_url())) catch {
+                  error => Err(error)
+                })
+                is Ok(curr)
+              guard! (Ok(@url.parse(href)) catch { error => Err(error) })
+                is Ok(next)
               let request = if curr.protocol == next.protocol &&
                 curr.host == next.host &&
                 curr.port == next.port {
@@ -322,13 +328,11 @@ fn[Msg, Model, View] Node::to_node(
         None => ()
       }
       let element = @dom.document().create_element("div")
-      element
-      .to_html_element()
-      .unwrap()
-      .get_style()
-      ..set_property("width", width.to_string())
-      ..set_property("height", height.to_string())
-      element..append_child(node).as_node()
+      let style = element.to_html_element().unwrap().get_style()
+      style.set_property("width", width.to_string())
+      style.set_property("height", height.to_string())
+      element.append_child(node)
+      element.as_node()
     }
     Text(value) => @dom.document().create_text_node(value).as_node()
     Nothing => @dom.document().create_text_node("").as_node()
@@ -346,7 +350,7 @@ pub fn variant_to_js_value(value : @variant.Variant) -> @js.Value {
 }
 
 ///|
-pub fn[Msg, Model, View] patch(
+pub fn[Msg, Model, View] Node::patch(
   self : Node[Msg],
   old : Node[Msg],
   sandbox : @adapter.Sandbox[Msg, Model, View],
@@ -356,7 +360,7 @@ pub fn[Msg, Model, View] patch(
   fn aux(patches : Patch[Msg], current : @dom.Node) -> Unit {
     match patches {
       Drop(index, length) =>
-        for i in 0..<length {
+        for _ in 0..<length {
           current.remove_child(current.get_child(index))
         }
       Remove(index) => current.remove_child(current.get_child(index))
@@ -444,10 +448,10 @@ priv enum AttrsUpdate[Msg] {
 
 ///|
 enum Patch[Msg] {
-  Drop(Int, Int)
-  Remove(Int)
-  Replace(Int, Node[Msg])
-  InsertBefore(Int, Node[Msg])
+  Drop(Int32, Int32)
+  Remove(Int32)
+  Replace(Int32, Node[Msg])
+  InsertBefore(Int32, Node[Msg])
   Append(Array[Node[Msg]])
   Update(Update[Msg])
 }
@@ -455,26 +459,30 @@ enum Patch[Msg] {
 ///|
 test {
   // TODO: this is used to suppress unused warnings. Remove this later.
-  ignore((Patch::Remove(_) : (Int) -> Patch[Unit]))
-  ignore((Patch::InsertBefore(_, _) : (Int, Node[Unit]) -> Patch[Unit]))
+  ignore((index => Patch::Remove(index) : (Int32) -> Patch[Unit]))
+  ignore(
+    (
+      (index, node) => Patch::InsertBefore(index, node) :
+      (Int32, Node[Unit]) -> Patch[Unit]),
+  )
 }
 
 ///|
 priv enum Update[Msg] {
   UpdateNode(
-    Int,
+    Int32,
     Array[AttrsUpdate[Msg]],
     Array[Patch[Msg]],
-    Array[(String, @dom.Listener)]
+    Array[(String, @dom.Listener)],
   )
-  UpdateText(Int, String)
+  UpdateText(Int32, String)
 }
 
 ///|
 /// Now the root node must be a Node
 pub fn[Msg] diff(root_old : Node[Msg], root_new : Node[Msg]) -> Patch[Msg] {
-  guard root_old is Node(_, attrs=attrs_old, listeners~, ..)
-  guard root_new is Node(_, attrs=attrs_new, ..)
+  guard! root_old is Node(_, attrs=attrs_old, listeners~, ..)
+  guard! root_new is Node(_, attrs=attrs_new, ..)
   Update(
     UpdateNode(
       0,
@@ -514,8 +522,8 @@ fn[Msg] attrs_diff(
   // The listeners is used to remove the event listener when the attribute is removed.
   listeners : Array[(String, @dom.Listener)],
 ) -> Array[AttrsUpdate[Msg]] {
-  let old_map = Map::from_iter(old.iter().map(_.inner()))
-  let new_map = Map::from_iter(new.iter().map(_.inner()))
+  let old_map = Map::from_iter(old.iter().map(attr => (attr.0, attr.1)))
+  let new_map = Map::from_iter(new.iter().map(attr => (attr.0, attr.1)))
   let result = []
   for x in listeners {
     result.push(EventRemove(x.0, x.1))
@@ -527,7 +535,7 @@ fn[Msg] attrs_diff(
       AttrStyle(value) =>
         if new_map.contains(key) {
           // FIXME: avoid unwrap and guard let
-          guard new_map.get(key).unwrap() is AttrStyle(value_new)
+          guard! new_map.get(key).unwrap() is AttrStyle(value_new)
           if value != value_new {
             result.push(StyleAdd(key, value_new))
           }
@@ -537,7 +545,7 @@ fn[Msg] attrs_diff(
       AttrString(value) =>
         if new_map.contains(key) {
           // FIXME: avoid unwrap and guard let
-          guard new_map.get(key).unwrap() is AttrString(value_new)
+          guard! new_map.get(key).unwrap() is AttrString(value_new)
           if value != value_new {
             result.push(AttrAdd(key, value_new))
           }
@@ -547,7 +555,7 @@ fn[Msg] attrs_diff(
       AttrProperty(value) =>
         if new_map.contains(key) {
           // FIXME: avoid unwrap and guard let
-          guard new_map.get(key).unwrap() is AttrProperty(value_new)
+          guard! new_map.get(key).unwrap() is AttrProperty(value_new)
           if value != value_new {
             result.push(PropertyAdd(key, value_new))
           }
@@ -561,15 +569,15 @@ fn[Msg] attrs_diff(
       // We think the event is different although they never changed.
       AttrEvent(handler) => result.push(EventAdd(key, handler))
       AttrStyle(value) =>
-        if not(old_map.contains(key)) {
+        if !old_map.contains(key) {
           result.push(StyleAdd(key, value))
         }
       AttrString(value) =>
-        if not(old_map.contains(key)) {
+        if !old_map.contains(key) {
           result.push(AttrAdd(key, value))
         }
       AttrProperty(value) =>
-        if not(old_map.contains(key)) {
+        if !old_map.contains(key) {
           result.push(PropertyAdd(key, value))
         }
     }
@@ -586,7 +594,7 @@ pub fn[Msg] diff_without_key(
     xs : ArrayView[Node[Msg]],
     ys : ArrayView[Node[Msg]],
     patches : Array[Patch[Msg]],
-    index : Int,
+    index : Int32,
   ) -> Unit {
     match (xs, ys) {
       ([], []) => ()

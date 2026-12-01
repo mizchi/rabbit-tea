@@ -6,18 +6,14 @@ package "Yoorkin/rabbit-tea/variant"
 // Errors
 
 // Types and methods
+#derive(Compare, Eq, Hash, Show)
 pub(all) enum Variant {
   Boolean(Bool)
-  Integer(Int)
+  Integer(Int32)
   Floating(Double)
   String(String)
 }
-impl Compare for Variant
-impl Eq for Variant
-impl Hash for Variant
-impl Show for Variant
 
 // Type aliases
 
 // Traits
-
