@@ -6,19 +6,19 @@ type CustomEvent
 pub impl IsEvent for CustomEvent
 
 ///|
-pub impl @js.Cast for CustomEvent with into(value) {
-  value |> ffi_to_custom_event |> _.to_option()
+pub impl @js.Cast for CustomEvent with fn into(value) {
+  (value |> ffi_to_custom_event).to_option()
 }
 
 ///|
-pub impl @js.Cast for CustomEvent with from(value) {
+pub impl @js.Cast for CustomEvent with fn from(value) {
   value |> js_identity
 }
 
 ///|
 pub extern "js" fn CustomEvent::new(
   type_ : String,
-  detail? : @js.Optional[@js.Value] = @js.Optional::undefined(),
+  detail~ : @js.Optional[@js.Value] = @js.Optional::undefined(),
 ) -> CustomEvent = "(type, detail) => new CustomEvent(type, { detail: detail })"
 
 ///|

@@ -22,105 +22,105 @@ type DOMStringMap
 
 ///|
 pub trait IsSVGElement: IsElement {
-  as_svg_element(Self) -> SVGElement = _
-  get_attribute_style_map(Self) -> StylePropertyMap = _
-  get_auto_focus(Self) -> Bool = _
-  set_auto_focus(Self, Bool) -> Unit = _
-  get_data_set(Self) -> DOMStringMap = _
-  get_nonce(Self) -> String = _
-  set_nonce(Self, String) -> Unit = _
-  get_owner_svg_element(Self) -> SVGElement? = _
-  get_style(Self) -> CSSStyleDeclaration = _
-  set_style(Self, CSSStyleDeclaration) -> Unit = _
-  get_tab_index(Self) -> Int = _
-  set_tab_index(Self, Int) -> Unit = _
-  get_viewport_element(Self) -> SVGElement? = _
-  blur(Self) -> Unit = _
-  focus(Self) -> Unit = _
+  fn as_svg_element(Self) -> SVGElement = _
+  fn get_attribute_style_map(Self) -> StylePropertyMap = _
+  fn get_auto_focus(Self) -> Bool = _
+  fn set_auto_focus(Self, Bool) -> Unit = _
+  fn get_data_set(Self) -> DOMStringMap = _
+  fn get_nonce(Self) -> String = _
+  fn set_nonce(Self, String) -> Unit = _
+  fn get_owner_svg_element(Self) -> SVGElement? = _
+  fn get_style(Self) -> CSSStyleDeclaration = _
+  fn set_style(Self, CSSStyleDeclaration) -> Unit = _
+  fn get_tab_index(Self) -> Int32 = _
+  fn set_tab_index(Self, Int32) -> Unit = _
+  fn get_viewport_element(Self) -> SVGElement? = _
+  fn blur(Self) -> Unit = _
+  fn focus(Self) -> Unit = _
 }
 
 ///|
-pub impl @js.Cast for SVGElement with into(value) {
-  value |> ffi_to_svg_element |> _.to_option()
+pub impl @js.Cast for SVGElement with fn into(value) {
+  (value |> ffi_to_svg_element).to_option()
 }
 
 ///|
-pub impl @js.Cast for SVGElement with from(value) {
+pub impl @js.Cast for SVGElement with fn from(value) {
   value |> js_identity
 }
 
 ///|
-impl IsSVGElement with as_svg_element(s) {
+impl IsSVGElement with fn as_svg_element(s) {
   s |> js_identity
 }
 
 ///|
-impl IsSVGElement with get_attribute_style_map(s) {
+impl IsSVGElement with fn get_attribute_style_map(s) {
   s |> js_identity |> ffi_get_attribute_style_map
 }
 
 ///|
-impl IsSVGElement with get_auto_focus(s) {
+impl IsSVGElement with fn get_auto_focus(s) {
   s |> js_identity |> get_auto_focus
 }
 
 ///|
-impl IsSVGElement with set_auto_focus(s, value) {
+impl IsSVGElement with fn set_auto_focus(s, value) {
   s |> js_identity |> set_auto_focus(value)
 }
 
 ///|
-impl IsSVGElement with get_data_set(s) {
+impl IsSVGElement with fn get_data_set(s) {
   s |> js_identity |> get_data_set
 }
 
 ///|
-impl IsSVGElement with get_nonce(s) {
+impl IsSVGElement with fn get_nonce(s) {
   s |> js_identity |> get_nonce
 }
 
 ///|
-impl IsSVGElement with set_nonce(s, value) {
+impl IsSVGElement with fn set_nonce(s, value) {
   s |> js_identity |> set_nonce(value)
 }
 
 ///|
-impl IsSVGElement with get_owner_svg_element(s) {
-  s |> js_identity |> get_owner_svg_element |> _.to_option()
+impl IsSVGElement with fn get_owner_svg_element(s) {
+  (s |> js_identity |> get_owner_svg_element).to_option()
 }
 
 ///|
-impl IsSVGElement with get_style(s) {
+impl IsSVGElement with fn get_style(s) {
   s |> js_identity |> get_style
 }
 
 ///|
-impl IsSVGElement with set_style(s, style) {
+impl IsSVGElement with fn set_style(s, style) {
   s |> js_identity |> set_style(style)
 }
 
 ///|
-impl IsSVGElement with get_tab_index(s) {
+impl IsSVGElement with fn get_tab_index(s) {
   s |> js_identity |> get_tab_index
 }
 
 ///|
-impl IsSVGElement with set_tab_index(s, value) {
+impl IsSVGElement with fn set_tab_index(s, value) {
   s |> js_identity |> set_tab_index(value)
 }
 
 ///|
-impl IsSVGElement with get_viewport_element(s) {
-  s |> js_identity |> get_viewport_element |> _.to_option()
+impl IsSVGElement with fn get_viewport_element(s) {
+  (s |> js_identity |> get_viewport_element).to_option()
 }
 
 ///|
-impl IsSVGElement with blur(s) {
+impl IsSVGElement with fn blur(s) {
   s |> js_identity |> blur
 }
 
 ///|
-impl IsSVGElement with focus(s) {
+impl IsSVGElement with fn focus(s) {
   s |> js_identity |> focus
 }
 
@@ -152,10 +152,10 @@ extern "js" fn get_style(x : @js.Value) -> CSSStyleDeclaration = "(self) => self
 extern "js" fn set_style(x : @js.Value, style : CSSStyleDeclaration) = "(self, style) => self.style = style"
 
 ///|
-extern "js" fn get_tab_index(x : @js.Value) -> Int = "(self) => self.tabIndex"
+extern "js" fn get_tab_index(x : @js.Value) -> Int32 = "(self) => self.tabIndex"
 
 ///|
-extern "js" fn set_tab_index(x : @js.Value, value : Int) = "(self, value) => self.tabIndex = value"
+extern "js" fn set_tab_index(x : @js.Value, value : Int32) = "(self, value) => self.tabIndex = value"
 
 ///|
 extern "js" fn get_viewport_element(x : @js.Value) -> @js.Optional[SVGElement] = "(self) => self.viewportElement"

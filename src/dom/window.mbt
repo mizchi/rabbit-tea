@@ -5,21 +5,21 @@ type Window
 pub impl IsEventTarget for Window
 
 ///|
-pub impl @js.Cast for Window with into(value) {
-  value |> ffi_to_window |> _.to_option()
+pub impl @js.Cast for Window with fn into(value) {
+  (value |> ffi_to_window).to_option()
 }
 
 ///|
-pub impl @js.Cast for Window with from(value) {
+pub impl @js.Cast for Window with fn from(value) {
   value |> js_identity
 }
 
 ///|
-pub extern "js" fn Window::scroll_to(self : Self, x : Int, y : Int) =
+pub extern "js" fn Window::scroll_to(self : Self, x : Int32, y : Int32) =
   #| (self, x, y) => { self.scrollTo(x, y); }
 
 ///|
-pub extern "js" fn Window::scroll_by(self : Self, x : Int, y : Int) =
+pub extern "js" fn Window::scroll_by(self : Self, x : Int32, y : Int32) =
   #| (self, x, y) => { self.scrollBy(x, y); }
 
 ///|

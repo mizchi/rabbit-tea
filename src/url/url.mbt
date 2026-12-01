@@ -2,10 +2,12 @@
 /// Represent the URL change request from the user, trigger by `@html.a` tag.
 /// The `Internal` means the target URL is in the same domain.
 /// The `External` means the target URL is in another site.
+#warnings("-deprecated_syntax")
+#derive(Show, Debug, Eq, Compare)
 pub(all) enum UrlRequest {
   Internal(Url)
   External(String)
-} derive(Show, Eq, Compare)
+}
 
 ///|
 /// Url
@@ -18,24 +20,28 @@ pub(all) enum UrlRequest {
 /// ```
 /// 
 /// This diagram is from https://package.elm-lang.org/packages/elm/url/latest/Url
+#warnings("-deprecated_syntax-deprecated")
+#derive(Show, Debug, Eq, Compare)
 pub(all) struct Url {
   protocol : Protocol
   host : String
-  port : Int?
+  port : Int32?
   path : String
   query : String?
   fragment : String?
-} derive(Show, Eq, Compare)
+}
 
 ///|
+#warnings("-deprecated_syntax")
+#derive(Show, Debug, Eq, Compare)
 pub(all) enum Protocol {
   Http
   Https
   Other(String)
-} derive(Show, Eq, Compare)
+}
 
 ///|
-pub fn to_string(self : Url) -> String {
+pub fn Url::to_string(self : Url) -> String {
   let protocol = match self.protocol {
     Http => "http"
     Https => "https"
@@ -61,7 +67,7 @@ pub fn parse(url : String) -> Url raise Error {
   let (protocol, remain) = match url.split("://").collect() {
     ["http", remain] => (Http, remain)
     ["https", remain] => (Https, remain)
-    [x, remain] => (Other(x.to_string()), remain)
+    [x, remain] => (Other(x.to_owned()), remain)
     [remain] => (Other(""), remain)
     _ => fail("Invalid protocol")
   }
@@ -78,37 +84,37 @@ pub fn parse(url : String) -> Url raise Error {
   let (mid, path) = match mid_part.split("/").collect() {
     [mid] => (mid, "")
     [mid, .. paths] =>
-      (mid, paths.iter().map(@string.View::to_string).join("/"))
+      (mid, paths.iter().map(view => view.to_owned()).join("/"))
     _ => fail("Invalid host")
   }
   let (host, port) = match mid.split(":").collect() {
     [host, port] => {
-      let port = try @strconv.parse_int(port.to_string()) catch {
+      let port = try @string.parse_int(port) catch {
         _ => Option::None
       } noraise {
         number => Some(number)
       }
-      (host.to_string(), port)
+      (host.to_owned(), port)
     }
-    [host] => (host.to_string(), None)
+    [host] => (host.to_owned(), None)
     _ => fail("Invalid host")
   }
   let (query, fragment2) = match query_and_fragment.split("#").collect() {
-    [query, fragment] => (Some(query.to_string()), Some(fragment))
+    [query, fragment] => (Some(query.to_owned()), Some(fragment))
     [query] =>
       if query.is_empty() {
         (None, None)
       } else {
-        (Some(query.to_string()), None)
+        (Some(query.to_owned()), None)
       }
     [] => (None, None)
     _ => fail("Invalid query")
   }
   let fragment = match (fragment1, fragment2) {
     (Some(f1), Some(f2)) => Some("\{f1}#\{f2}")
-    (Some(f), None) => Some(f.to_string())
-    (None, Some(f)) => Some(f.to_string())
+    (Some(f), None) => Some(f.to_owned())
+    (None, Some(f)) => Some(f.to_owned())
     (None, None) => None
   }
-  { protocol, host, port, path, query, fragment }
+  { protocol, host, port, path, query, fragment, }
 }

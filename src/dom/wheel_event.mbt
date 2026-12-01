@@ -11,12 +11,12 @@ pub impl IsUIEvent for WheelEvent
 pub impl IsMouseEvent for WheelEvent
 
 ///|
-pub impl @js.Cast for WheelEvent with into(value) {
-  value |> ffi_to_wheel_event |> _.to_option()
+pub impl @js.Cast for WheelEvent with fn into(value) {
+  (value |> ffi_to_wheel_event).to_option()
 }
 
 ///|
-pub impl @js.Cast for WheelEvent with from(value) {
+pub impl @js.Cast for WheelEvent with fn from(value) {
   value |> js_identity
 }
 
@@ -30,4 +30,4 @@ pub extern "js" fn WheelEvent::get_delta_y(self : Self) -> Double = "(e) => e.de
 pub extern "js" fn WheelEvent::get_delta_z(self : Self) -> Double = "(e) => e.deltaZ"
 
 ///|
-pub extern "js" fn WheelEvent::get_delta_mode(self : Self) -> Int = "(e) => e.deltaMode"
+pub extern "js" fn WheelEvent::get_delta_mode(self : Self) -> Int32 = "(e) => e.deltaMode"

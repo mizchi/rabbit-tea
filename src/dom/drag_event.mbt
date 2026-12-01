@@ -11,12 +11,12 @@ pub impl IsUIEvent for DragEvent
 pub impl IsMouseEvent for DragEvent
 
 ///|
-pub impl @js.Cast for DragEvent with into(value) {
-  value |> ffi_to_drag_event |> _.to_option()
+pub impl @js.Cast for DragEvent with fn into(value) {
+  (value |> ffi_to_drag_event).to_option()
 }
 
 ///|
-pub impl @js.Cast for DragEvent with from(value) {
+pub impl @js.Cast for DragEvent with fn from(value) {
   value |> js_identity
 }
 

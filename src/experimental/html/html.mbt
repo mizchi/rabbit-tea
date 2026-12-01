@@ -1,8 +1,8 @@
 ///|
-pub typealias @legacy_html.Html
+pub using @legacy_html {type Html}
 
 ///|
-pub typealias Html as T
+pub type T[Message] = Html[Message]
 
 ///| 
 // fn[Msg] node(
@@ -10,7 +10,7 @@ pub typealias Html as T
 //   attributes : Array[Attribute[Msg]],
 //   children : Array[Html[Msg]]
 // ) -> Html[Msg] {
-//   @vdom.node(tag, attributes.map(_.inner()), children.map(_.inner()))
+//   @vdom.node(tag, attributes.map(attr => attr.0), children.map(child => child.0))
 // }
 
 ///|
@@ -21,10 +21,10 @@ fn[M] make_node(
   children : Array[Html[M]],
 ) -> Html[M] {
   let attrs = [
-      ..optional.iter().filter_map(x => x).map(_.inner()),
-      ..positional.iter().map(_.inner()),
-    ]
-  @vdom.node(tag, attrs, children.map(_.inner()))
+    ..optional.iter().filter_map(x => x).map(attr => attr.0),
+    ..positional.iter().map(attr => attr.0),
+  ]
+  @vdom.node(tag, attrs, children.map(child => child.0))
 }
 
 ///|

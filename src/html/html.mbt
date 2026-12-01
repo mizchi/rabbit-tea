@@ -2,20 +2,20 @@
 pub(all) struct Html[Msg](@vdom.Node[Msg])
 
 ///|
-pub typealias Html as T
+pub type T[Message] = Html[Message]
 
 ///|
 /// Convert msg type of Html.
 /// 
 /// This is a expensive operation and should be used rarely.
-pub fn[A, B] map(self : Html[A], f : (A) -> B) -> Html[B] {
-  self.inner().map(f)
+pub fn[A, B] Html::map(self : Html[A], f : (A) -> B) -> Html[B] {
+  self.0.map(f)
 }
 
 ///|
-pub fn[Msg] to_virtual_dom(self : Html[Msg]) -> @vdom.Node[Msg] {
+pub fn[Msg] Html::to_virtual_dom(self : Html[Msg]) -> @vdom.Node[Msg] {
   // Wrap the node with a root node. This node represents the root of the real DOM managed by TEA.
-  node("root", [], [self]).inner()
+  node("root", [], [self]).0
 }
 
 ///|
@@ -24,12 +24,16 @@ pub fn[Msg] node(
   attributes : Array[Attribute[Msg]],
   children : Array[Html[Msg]],
 ) -> Html[Msg] {
-  @vdom.node(tag, attributes.map(_.inner()), children.map(_.inner()))
+  @vdom.node(
+    tag,
+    attributes.map(attribute => attribute.0),
+    children.map(child => child.0),
+  )
 }
 
 ///|
 fn[Msg] common_node(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   tag : String,
@@ -57,7 +61,7 @@ pub fn[M] nothing() -> Html[M] {
 
 ///|
 pub fn[M] button(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   click? : M,
@@ -72,7 +76,7 @@ pub fn[M] button(
 
 ///|
 pub fn[M] h1(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -82,7 +86,7 @@ pub fn[M] h1(
 
 ///|
 pub fn[M] h2(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -92,7 +96,7 @@ pub fn[M] h2(
 
 ///|
 pub fn[M] h3(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -102,7 +106,7 @@ pub fn[M] h3(
 
 ///|
 pub fn[M] h4(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -112,7 +116,7 @@ pub fn[M] h4(
 
 ///|
 pub fn[M] h5(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -122,7 +126,7 @@ pub fn[M] h5(
 
 ///|
 pub fn[M] h6(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -134,7 +138,7 @@ pub fn[M] h6(
 
 ///|
 pub fn[M] div(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   click? : M,
@@ -149,7 +153,7 @@ pub fn[M] div(
 
 ///|
 pub fn[M] p(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -159,17 +163,17 @@ pub fn[M] p(
 
 ///|
 pub fn[M] hr(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
-  children? : Array[Html[M]] = [],
+  children~ : Array[Html[M]] = [],
 ) -> Html[M] {
   common_node(style~, class?, id?, "hr", [], children)
 }
 
 ///|
 pub fn[M] pre(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -179,7 +183,7 @@ pub fn[M] pre(
 
 ///|
 pub fn[M] blockquote(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -189,7 +193,7 @@ pub fn[M] blockquote(
 
 ///|
 pub fn[M] section(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -201,7 +205,7 @@ pub fn[M] section(
 
 ///|
 pub fn[M] span(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -226,13 +230,13 @@ pub fn[M] span(
 /// If the user holds the `ctrl` key (or the command key on macOS) while clicking the link,
 /// the click event will be handled by the browser, and the `UrlRequest` will not be triggered either.
 pub fn[M] a(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   href~ : String,
-  target? : Target = Self,
+  target~ : Target = Self,
   children : Array[Html[M]],
-  escape? : Bool = false,
+  escape~ : Bool = false,
 ) -> Html[M] {
   let attrs = [
     @vdom.attribute("href", href),
@@ -247,12 +251,12 @@ pub fn[M] a(
   if id is Some(id) {
     attrs.push(@vdom.attribute("id", id))
   }
-  @vdom.link(attrs, children.map(_.inner()), escape~)
+  @vdom.link(attrs, children.map(child => child.0), escape~)
 }
 
 ///|
 pub fn[M] code(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -262,7 +266,7 @@ pub fn[M] code(
 
 ///|
 pub fn[M] em(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -272,7 +276,7 @@ pub fn[M] em(
 
 ///|
 pub fn[M] strong(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -282,7 +286,7 @@ pub fn[M] strong(
 
 ///|
 pub fn[M] i(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -292,7 +296,7 @@ pub fn[M] i(
 
 ///|
 pub fn[M] b(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -302,7 +306,7 @@ pub fn[M] b(
 
 ///|
 pub fn[M] u(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -312,7 +316,7 @@ pub fn[M] u(
 
 ///|
 pub fn[M] sub(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -322,7 +326,7 @@ pub fn[M] sub(
 
 ///|
 pub fn[M] sup(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -339,7 +343,7 @@ pub fn[Msg] text(str : String) -> Html[Msg] {
 
 ///|
 pub fn[M] ul(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   click? : M,
@@ -356,9 +360,9 @@ pub fn[M] ul(
 /// Notice that the `type` attribute for `ol` is not important for the browser now.
 /// If you want to change the type of the list, you should use the `list-style-type` property in CSS.
 pub fn[M] ol(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   reversed? : Bool,
-  start? : Int,
+  start? : Int32,
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -377,8 +381,8 @@ pub fn[M] ol(
 
 ///|
 pub fn[M] li(
-  style? : Array[String] = [],
-  value? : Int,
+  style~ : Array[String] = [],
+  value? : Int32,
   id? : String,
   class? : String,
   click? : M,
@@ -396,7 +400,7 @@ pub fn[M] li(
 
 ///|
 pub fn[M] dl(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -406,7 +410,7 @@ pub fn[M] dl(
 
 ///|
 pub fn[M] dt(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -416,7 +420,7 @@ pub fn[M] dt(
 
 ///|
 pub fn[M] dd(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -428,15 +432,15 @@ pub fn[M] dd(
 
 ///|
 pub fn[M] img(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   src? : String,
   alt? : String,
   title? : String,
-  width? : Int,
-  height? : Int,
-  border? : Int,
+  width? : Int32,
+  height? : Int32,
+  border? : Int32,
   children : Array[Html[M]],
 ) -> Html[M] {
   let attrs = []
@@ -463,13 +467,13 @@ pub fn[M] img(
 
 ///|
 pub fn[M] iframe(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   src? : String,
   title? : String,
-  width? : Int,
-  height? : Int,
+  width? : Int32,
+  height? : Int32,
 ) -> Html[M] {
   let attrs = []
   if src is Some(src) {
@@ -491,7 +495,7 @@ pub fn[M] iframe(
 
 ///|
 pub fn[M] br(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
 ) -> Html[M] {
@@ -532,7 +536,7 @@ pub(all) enum AutoComplete {
 
 ///|
 pub fn[M] form(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   action? : String,
@@ -551,7 +555,7 @@ pub fn[M] form(
 
 ///|
 pub fn[M] label(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   for_? : String,
@@ -566,7 +570,7 @@ pub fn[M] label(
 
 ///|
 pub fn[M] input(
-  input_type? : InputType = Text,
+  input_type~ : InputType = Text,
   name? : String,
   value? : String,
   checked? : Bool,
@@ -575,19 +579,19 @@ pub fn[M] input(
   accept? : String,
   placeholder? : String,
   auto_complete? : AutoComplete,
-  style? : Array[String] = [],
-  max? : Int,
-  min? : Int,
-  step? : Int,
-  maxlength? : Int,
-  minlength? : Int,
+  style~ : Array[String] = [],
+  max? : Int32,
+  min? : Int32,
+  step? : Int32,
+  maxlength? : Int32,
+  minlength? : Int32,
   pattern? : String,
-  size? : Int,
-  width? : Int,
-  height? : Int,
+  size? : Int32,
+  width? : Int32,
+  height? : Int32,
   id? : String,
   class? : String,
-  children? : Array[Html[M]] = [],
+  children~ : Array[Html[M]] = [],
   change? : (String) -> M,
   input? : (String) -> M,
 ) -> Html[M] {
@@ -681,7 +685,7 @@ pub fn[M] input(
 
 ///|
 pub fn[M] select(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   disabled? : Bool,
@@ -714,12 +718,12 @@ pub fn[M] select(
 
 ///|
 pub fn[M] option(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   disabled? : Bool,
   value? : String,
-  selected? : Bool = false,
+  selected~ : Bool = false,
   children : Array[Html[M]],
 ) -> Html[M] {
   // TODO: support more attribute for option tag
@@ -748,10 +752,10 @@ pub fn[M] option(
 pub fn[Msg] external(
   node : @dom.Node,
   attrs : Ref[Array[Attribute[Msg]]?],
-  width~ : Int,
-  height~ : Int,
+  width~ : Int32,
+  height~ : Int32,
 ) -> Html[Msg] {
-  let attrs = attrs.map(_.map(_.map(_.inner())))
+  let attrs = attrs.map(list => list.map(style => style.map(attr => attr.0)))
   @vdom.external(node, attrs, width~, height~)
 }
 
@@ -759,7 +763,7 @@ pub fn[Msg] external(
 
 ///|
 pub fn[M] table(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -769,7 +773,7 @@ pub fn[M] table(
 
 ///|
 pub fn[M] caption(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -779,7 +783,7 @@ pub fn[M] caption(
 
 ///|
 pub fn[M] thead(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -789,7 +793,7 @@ pub fn[M] thead(
 
 ///|
 pub fn[M] tbody(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -799,9 +803,9 @@ pub fn[M] tbody(
 
 ///|
 pub fn[M] col(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
-  span? : Int,
+  span? : Int32,
   class? : String,
   children : Array[Html[M]],
 ) -> Html[M] {
@@ -814,9 +818,9 @@ pub fn[M] col(
 
 ///|
 pub fn[M] colgroup(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
-  span? : Int,
+  span? : Int32,
   class? : String,
   children : Array[Html[M]],
 ) -> Html[M] {
@@ -829,7 +833,7 @@ pub fn[M] colgroup(
 
 ///|
 pub fn[M] tr(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -839,10 +843,10 @@ pub fn[M] tr(
 
 ///|
 pub fn[M] td(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
-  colspan? : Int,
-  rowspan? : Int,
+  colspan? : Int32,
+  rowspan? : Int32,
   headers? : String,
   class? : String,
   children : Array[Html[M]],
@@ -870,11 +874,11 @@ pub(all) enum Scope {
 
 ///|
 pub fn[M] th(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   abbr? : String,
-  colspan? : Int,
-  rowspan? : Int,
+  colspan? : Int32,
+  rowspan? : Int32,
   headers? : String,
   scope? : Scope,
   class? : String,
@@ -911,7 +915,7 @@ pub fn[M] th(
 
 ///|
 pub fn[M] tfoot(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   children : Array[Html[M]],
@@ -948,13 +952,13 @@ pub fn[M] tfoot(
 /// 
 /// ```moonbit skip
 /// typealias Model = String
-/// 
+///
 /// enum Msg {
 ///   Open
 ///   Closed(String)
 ///   YesNo(Bool)
 /// }
-/// 
+///
 /// fn update(msg : Msg, model : Model) -> (Cmd[Msg], Model) {
 ///   match msg {
 ///     Open => (@dialog.show("confirm"), model)
@@ -962,7 +966,7 @@ pub fn[M] tfoot(
 ///     Closed(value) => (none(), value)
 ///   }
 /// }
-/// 
+///
 /// fn view(model : Model) -> Html[Msg] {
 ///   div([
 ///     h1([text(model)]),
@@ -977,7 +981,7 @@ pub fn[M] tfoot(
 /// ```
 /// 
 pub fn[M] dialog(
-  style? : Array[String] = [],
+  style~ : Array[String] = [],
   id? : String,
   class? : String,
   open? : Bool,

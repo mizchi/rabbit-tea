@@ -12,7 +12,7 @@ pub(all) enum Body {
 }
 
 ///|
-fn content_type(self : Body) -> String {
+fn Body::content_type(self : Body) -> String {
   match self {
     Json(_) => "application/json"
     Text(_) => "text/plain"
@@ -21,7 +21,7 @@ fn content_type(self : Body) -> String {
 }
 
 ///|
-fn stringfiy(self : Body) -> String {
+fn Body::stringfiy(self : Body) -> String {
   match self {
     Json(json) => json.stringify()
     Text(text) => text
@@ -78,9 +78,9 @@ fn[Msg, Model] request(
             }
             events.trigger_update(f(result.bind(decoder)))
           },
-          failed=msg => events.trigger_update(
-            f(Err("Http request failed:\{msg}")),
-          ),
+          failed=msg => {
+            events.trigger_update(f(Err("Http request failed:\{msg}")))
+          },
         )
       Text(f) =>
         js_request(
@@ -90,9 +90,9 @@ fn[Msg, Model] request(
           body~,
           content_type~,
           succeed=str => events.trigger_update(f(Ok(str))),
-          failed=msg => events.trigger_update(
-            f(Err("Http request failed:\{msg}")),
-          ),
+          failed=msg => {
+            events.trigger_update(f(Err("Http request failed:\{msg}")))
+          },
         )
     }
   }

@@ -1,43 +1,40 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "Yoorkin/rabbit-tea/url"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
-fn parse(String) -> Url raise
+pub fn parse(String) -> Url raise
 
 // Errors
 
 // Types and methods
+#derive(Compare, Eq, Show, @debug.Debug)
 pub(all) enum Protocol {
   Http
   Https
   Other(String)
 }
-impl Compare for Protocol
-impl Eq for Protocol
-impl Show for Protocol
 
+#derive(Compare, Eq, Show, @debug.Debug)
 pub(all) struct Url {
   protocol : Protocol
   host : String
-  port : Int?
+  port : Int32?
   path : String
   query : String?
   fragment : String?
 }
-fn Url::to_string(Self) -> String
-impl Compare for Url
-impl Eq for Url
-impl Show for Url
+pub fn Url::to_string(Self) -> String
 
+#derive(Compare, Eq, Show, @debug.Debug)
 pub(all) enum UrlRequest {
   Internal(Url)
   External(String)
 }
-impl Compare for UrlRequest
-impl Eq for UrlRequest
-impl Show for UrlRequest
 
 // Type aliases
 
 // Traits
-

@@ -1,16 +1,16 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "Yoorkin/rabbit-tea/dialog"
 
-import(
-  "Yoorkin/rabbit-tea/cmd"
-)
+import {
+  "Yoorkin/rabbit-tea/cmd",
+}
 
 // Values
-fn[M] close(String, return_value? : String) -> @cmd.Cmd[M]
+pub fn[M] close(String, return_value? : String) -> @cmd.Cmd[M]
 
-fn[M] request_close(String, return_value? : String) -> @cmd.Cmd[M]
+pub fn[M] request_close(String, return_value? : String) -> @cmd.Cmd[M]
 
-fn[M] show(String, modal? : Bool) -> @cmd.Cmd[M]
+pub fn[M] show(String, modal? : Bool) -> @cmd.Cmd[M]
 
 // Errors
 
@@ -19,4 +19,3 @@ fn[M] show(String, modal? : Bool) -> @cmd.Cmd[M]
 // Type aliases
 
 // Traits
-

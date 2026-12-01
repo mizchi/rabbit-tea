@@ -4,154 +4,154 @@ type EventTarget
 
 ///|
 pub trait IsEventTarget: @js.Cast {
-  as_event_target(Self) -> EventTarget = _
-  add_event_listener(Self, String, Listener) -> Unit = _
-  remove_event_listener(Self, String, Listener) -> Unit = _
-  dispatch_event(Self, Event) -> Unit = _
-  to_clipboard(Self) -> Clipboard? = _
-  to_node(Self) -> Node? = _
-  to_document(Self) -> Document? = _
-  to_document_fragment(Self) -> DocumentFragment? = _
-  to_element(Self) -> Element? = _
-  to_html_element(Self) -> HTMLElement? = _
-  to_html_canvas_element(Self) -> HTMLCanvasElement? = _
-  to_html_input_element(Self) -> HTMLInputElement? = _
-  to_html_dialog_element(Self) -> HTMLDialogElement? = _
-  to_html_image_element(Self) -> HTMLImageElement? = _
-  to_html_select_element(Self) -> HTMLSelectElement? = _
-  to_html_media_element(Self) -> HTMLMediaElement? = _
-  to_html_video_element(Self) -> HTMLVideoElement? = _
-  to_text(Self) -> Text? = _
-  to_svg_element(Self) -> SVGElement? = _
-  to_svg_graphics_element(Self) -> SVGGraphicsElement? = _
-  to_svg_image_element(Self) -> SVGImageElement? = _
-  to_window(Self) -> Window? = _
+  fn as_event_target(Self) -> EventTarget = _
+  fn add_event_listener(Self, String, Listener) -> Unit = _
+  fn remove_event_listener(Self, String, Listener) -> Unit = _
+  fn dispatch_event(Self, Event) -> Unit = _
+  fn to_clipboard(Self) -> Clipboard? = _
+  fn to_node(Self) -> Node? = _
+  fn to_document(Self) -> Document? = _
+  fn to_document_fragment(Self) -> DocumentFragment? = _
+  fn to_element(Self) -> Element? = _
+  fn to_html_element(Self) -> HTMLElement? = _
+  fn to_html_canvas_element(Self) -> HTMLCanvasElement? = _
+  fn to_html_input_element(Self) -> HTMLInputElement? = _
+  fn to_html_dialog_element(Self) -> HTMLDialogElement? = _
+  fn to_html_image_element(Self) -> HTMLImageElement? = _
+  fn to_html_select_element(Self) -> HTMLSelectElement? = _
+  fn to_html_media_element(Self) -> HTMLMediaElement? = _
+  fn to_html_video_element(Self) -> HTMLVideoElement? = _
+  fn to_text(Self) -> Text? = _
+  fn to_svg_element(Self) -> SVGElement? = _
+  fn to_svg_graphics_element(Self) -> SVGGraphicsElement? = _
+  fn to_svg_image_element(Self) -> SVGImageElement? = _
+  fn to_window(Self) -> Window? = _
 }
 
 ///|
-pub typealias (Event) -> Unit as Listener
+pub type Listener = (Event) -> Unit
 
 ///|
 pub impl IsEventTarget for EventTarget
 
 ///|
-pub impl @js.Cast for EventTarget with into(value) {
-  value |> ffi_to_event_target |> _.to_option()
+pub impl @js.Cast for EventTarget with fn into(value) {
+  (value |> ffi_to_event_target).to_option()
 }
 
 ///|
-pub impl @js.Cast for EventTarget with from(value) {
+pub impl @js.Cast for EventTarget with fn from(value) {
   value |> js_identity
 }
 
 ///|
-impl IsEventTarget with add_event_listener(s, type_, callback) {
+impl IsEventTarget with fn add_event_listener(s, type_, callback) {
   s |> js_identity |> ffi_add_event_listener(type_, callback)
 }
 
 ///|
-impl IsEventTarget with remove_event_listener(s, type_, callback) {
+impl IsEventTarget with fn remove_event_listener(s, type_, callback) {
   s |> js_identity |> ffi_remove_event_listener(type_, callback)
 }
 
 ///|
-impl IsEventTarget with dispatch_event(s, event) {
+impl IsEventTarget with fn dispatch_event(s, event) {
   s |> js_identity |> ffi_dispatch_event(event)
 }
 
 ///|
-impl IsEventTarget with as_event_target(s) {
+impl IsEventTarget with fn as_event_target(s) {
   js_identity(s)
 }
 
 ///|
-impl IsEventTarget with to_clipboard(s) {
-  s |> js_identity |> ffi_to_clipboard |> _.to_option()
+impl IsEventTarget with fn to_clipboard(s) {
+  (s |> js_identity |> ffi_to_clipboard).to_option()
 }
 
 ///|
-impl IsEventTarget with to_node(s) {
-  s |> js_identity |> ffi_to_node |> _.to_option()
+impl IsEventTarget with fn to_node(s) {
+  (s |> js_identity |> ffi_to_node).to_option()
 }
 
 ///|
-impl IsEventTarget with to_document(s) {
-  s |> js_identity |> ffi_to_document |> _.to_option()
+impl IsEventTarget with fn to_document(s) {
+  (s |> js_identity |> ffi_to_document).to_option()
 }
 
 ///|
-impl IsEventTarget with to_document_fragment(s) {
-  s |> js_identity |> ffi_to_document_fragment |> _.to_option()
+impl IsEventTarget with fn to_document_fragment(s) {
+  (s |> js_identity |> ffi_to_document_fragment).to_option()
 }
 
 ///|
-impl IsEventTarget with to_element(s) {
-  s |> js_identity |> ffi_to_element |> _.to_option()
+impl IsEventTarget with fn to_element(s) {
+  (s |> js_identity |> ffi_to_element).to_option()
 }
 
 ///|
-impl IsEventTarget with to_html_element(s) {
-  s |> js_identity |> ffi_to_html_element |> _.to_option()
+impl IsEventTarget with fn to_html_element(s) {
+  (s |> js_identity |> ffi_to_html_element).to_option()
 }
 
 ///|
-impl IsEventTarget with to_html_canvas_element(s) {
-  s |> js_identity |> ffi_to_html_canvas_element |> _.to_option()
+impl IsEventTarget with fn to_html_canvas_element(s) {
+  (s |> js_identity |> ffi_to_html_canvas_element).to_option()
 }
 
 ///|
-impl IsEventTarget with to_html_input_element(s) {
-  s |> js_identity |> ffi_to_html_input_element |> _.to_option()
+impl IsEventTarget with fn to_html_input_element(s) {
+  (s |> js_identity |> ffi_to_html_input_element).to_option()
 }
 
 ///|
-impl IsEventTarget with to_html_dialog_element(s) {
-  s |> js_identity |> ffi_to_html_dialog_element |> _.to_option()
+impl IsEventTarget with fn to_html_dialog_element(s) {
+  (s |> js_identity |> ffi_to_html_dialog_element).to_option()
 }
 
 ///|
-impl IsEventTarget with to_html_image_element(s) {
-  s |> js_identity |> ffi_to_html_image_element |> _.to_option()
+impl IsEventTarget with fn to_html_image_element(s) {
+  (s |> js_identity |> ffi_to_html_image_element).to_option()
 }
 
 ///|
-impl IsEventTarget with to_html_select_element(s) {
-  s |> js_identity |> ffi_to_html_select_element |> _.to_option()
+impl IsEventTarget with fn to_html_select_element(s) {
+  (s |> js_identity |> ffi_to_html_select_element).to_option()
 }
 
 ///|
-impl IsEventTarget with to_text(s) {
-  s |> js_identity |> ffi_to_text |> _.to_option()
+impl IsEventTarget with fn to_text(s) {
+  (s |> js_identity |> ffi_to_text).to_option()
 }
 
 ///|
-impl IsEventTarget with to_svg_element(s) {
-  s |> js_identity |> ffi_to_svg_element |> _.to_option()
+impl IsEventTarget with fn to_svg_element(s) {
+  (s |> js_identity |> ffi_to_svg_element).to_option()
 }
 
 ///|
-impl IsEventTarget with to_svg_graphics_element(s) {
-  s |> js_identity |> ffi_to_svg_graphics_element |> _.to_option()
+impl IsEventTarget with fn to_svg_graphics_element(s) {
+  (s |> js_identity |> ffi_to_svg_graphics_element).to_option()
 }
 
 ///|
-impl IsEventTarget with to_svg_image_element(s) {
-  s |> js_identity |> ffi_to_svg_image_element |> _.to_option()
+impl IsEventTarget with fn to_svg_image_element(s) {
+  (s |> js_identity |> ffi_to_svg_image_element).to_option()
 }
 
 ///|
-impl IsEventTarget with to_html_media_element(s) {
-  s |> js_identity |> ffi_to_html_media_element |> _.to_option()
+impl IsEventTarget with fn to_html_media_element(s) {
+  (s |> js_identity |> ffi_to_html_media_element).to_option()
 }
 
 ///|
-impl IsEventTarget with to_html_video_element(s) {
-  s |> js_identity |> ffi_to_html_video_element |> _.to_option()
+impl IsEventTarget with fn to_html_video_element(s) {
+  (s |> js_identity |> ffi_to_html_video_element).to_option()
 }
 
 ///|
-impl IsEventTarget with to_window(s) {
-  s |> js_identity |> ffi_to_window |> _.to_option()
+impl IsEventTarget with fn to_window(s) {
+  (s |> js_identity |> ffi_to_window).to_option()
 }
 
 ///|
@@ -260,3 +260,13 @@ extern "js" fn ffi_to_html_video_element(
 
 ///|
 extern "js" fn ffi_to_window(value : @js.Value) -> @js.Nullable[Window] = "(value) => value instanceof Window ? value : null"
+
+///|
+pub extend EventTarget with IsEventTarget::{
+  add_event_listener,
+  remove_event_listener,
+  to_element,
+  to_html_input_element,
+  to_html_select_element,
+  to_node,
+}

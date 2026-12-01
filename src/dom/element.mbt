@@ -4,35 +4,35 @@ type Element
 
 ///|
 pub trait IsElement: IsNode {
-  as_element(Self) -> Element = _
-  get_children(Self) -> Array[Element] = _
-  set_attribute(Self, String, String) -> Unit = _
-  get_attribute(Self, String) -> String = _
-  remove_attribute(Self, String) -> Unit = _
-  set_property(Self, String, @js.Value) -> Unit = _
-  get_property(Self, String) -> String = _
-  remove_property(Self, String) -> Unit = _
-  scroll_into_view(Self) -> Unit = _
-  get_scroll_top(Self) -> Double = _
-  set_scroll_top(Self, Double) -> Unit = _
-  get_scroll_left(Self) -> Double = _
-  set_scroll_left(Self, Double) -> Unit = _
-  get_scroll_width(Self) -> Double = _
-  get_scroll_height(Self) -> Double = _
-  set_inner_html(Self, String) -> Unit = _
-  get_bounding_client_rect(Self) -> DOMRect = _
+  fn as_element(Self) -> Element = _
+  fn get_children(Self) -> Array[Element] = _
+  fn set_attribute(Self, String, String) -> Unit = _
+  fn get_attribute(Self, String) -> String = _
+  fn remove_attribute(Self, String) -> Unit = _
+  fn set_property(Self, String, @js.Value) -> Unit = _
+  fn get_property(Self, String) -> String = _
+  fn remove_property(Self, String) -> Unit = _
+  fn scroll_into_view(Self) -> Unit = _
+  fn get_scroll_top(Self) -> Double = _
+  fn set_scroll_top(Self, Double) -> Unit = _
+  fn get_scroll_left(Self) -> Double = _
+  fn set_scroll_left(Self, Double) -> Unit = _
+  fn get_scroll_width(Self) -> Double = _
+  fn get_scroll_height(Self) -> Double = _
+  fn set_inner_html(Self, String) -> Unit = _
+  fn get_bounding_client_rect(Self) -> DOMRect = _
 }
 
 ///|
 pub impl IsEventTarget for Element
 
 ///|
-pub impl @js.Cast for Element with into(value) {
-  value |> ffi_to_element |> _.to_option()
+pub impl @js.Cast for Element with fn into(value) {
+  (value |> ffi_to_element).to_option()
 }
 
 ///|
-pub impl @js.Cast for Element with from(value) {
+pub impl @js.Cast for Element with fn from(value) {
   value |> js_identity
 }
 
@@ -43,93 +43,93 @@ pub impl IsNode for Element
 pub impl IsElement for Element
 
 ///|
-impl IsElement with as_element(s) {
+impl IsElement with fn as_element(s) {
   js_identity(s)
 }
 
 ///|
-impl IsElement with get_children(s) {
-  s |> js_identity |> ffi_element_children
+impl IsElement with fn get_children(s) {
+  Array::from_fixed_array(ffi_element_children(js_identity(s)))
 }
 
 ///|
-impl IsElement with set_attribute(s, attr, value) {
+impl IsElement with fn set_attribute(s, attr, value) {
   s |> js_identity |> ffi_element_set_attribute(attr, value)
 }
 
 ///|
-impl IsElement with get_attribute(s, attr) {
+impl IsElement with fn get_attribute(s, attr) {
   s |> js_identity |> ffi_element_get_attribute(attr)
 }
 
 ///|
-impl IsElement with remove_attribute(s, attr) {
+impl IsElement with fn remove_attribute(s, attr) {
   s |> js_identity |> ffi_element_remove_attribute(attr)
 }
 
 ///|
-impl IsElement with set_property(s, prop, value) {
+impl IsElement with fn set_property(s, prop, value) {
   s |> js_identity |> ffi_element_set_property(prop, value)
 }
 
 ///|
-impl IsElement with get_property(s, prop) {
+impl IsElement with fn get_property(s, prop) {
   s |> js_identity |> ffi_element_get_property(prop)
 }
 
 ///|
-impl IsElement with remove_property(s, prop) {
+impl IsElement with fn remove_property(s, prop) {
   s |> js_identity |> ffi_element_remove_property(prop)
 }
 
 ///|
-impl IsElement with scroll_into_view(s) {
+impl IsElement with fn scroll_into_view(s) {
   s |> js_identity |> ffi_element_scroll_into_view
 }
 
 ///|
-impl IsElement with get_scroll_top(s) {
+impl IsElement with fn get_scroll_top(s) {
   s |> js_identity |> ffi_element_get_scroll_top
 }
 
 ///|
-impl IsElement with set_scroll_top(s, value) {
+impl IsElement with fn set_scroll_top(s, value) {
   s |> js_identity |> ffi_element_set_scroll_top(value)
 }
 
 ///|
-impl IsElement with get_scroll_left(s) {
+impl IsElement with fn get_scroll_left(s) {
   s |> js_identity |> ffi_element_get_scroll_left
 }
 
 ///|
-impl IsElement with set_scroll_left(s, value) {
+impl IsElement with fn set_scroll_left(s, value) {
   s |> js_identity |> ffi_element_set_scroll_left(value)
 }
 
 ///|
-impl IsElement with get_scroll_width(s) {
+impl IsElement with fn get_scroll_width(s) {
   s |> js_identity |> ffi_element_get_scroll_width
 }
 
 ///|
-impl IsElement with get_scroll_height(s) {
+impl IsElement with fn get_scroll_height(s) {
   s |> js_identity |> ffi_element_get_scroll_height
 }
 
 ///|
-impl IsElement with set_inner_html(s, html) {
+impl IsElement with fn set_inner_html(s, html) {
   s |> js_identity |> ffi_element_set_inner_html(html)
 }
 
 ///|
-impl IsElement with get_bounding_client_rect(s) {
+impl IsElement with fn get_bounding_client_rect(s) {
   s |> js_identity |> ffi_element_get_bounding_client_rect
 }
 
 ///|
-extern "js" fn ffi_element_children(x : @js.Value) -> Array[Element] =
-  #| (self) => self.children
+extern "js" fn ffi_element_children(x : @js.Value) -> FixedArray[Element] =
+  #| (self) => Array.from(self.children)
 
 // NOTE: The DOM tree also includes the TEXT_NODE, which is not an element.
 // Therefore, a vdom patch algorithm should not be based on the ffi above.
@@ -198,3 +198,29 @@ extern "js" fn ffi_element_set_inner_html(x : @js.Value, html : String) -> Unit 
 ///|
 extern "js" fn ffi_element_get_bounding_client_rect(x : @js.Value) -> DOMRect =
   #| (self) => self.getBoundingClientRect()
+
+///|
+pub extend Element with IsEventTarget::{
+  add_event_listener,
+  as_event_target,
+  to_html_canvas_element,
+  to_html_element,
+}
+
+///|
+pub extend Element with IsElement::{
+  get_property,
+  get_scroll_left,
+  get_scroll_top,
+  get_scroll_width,
+  get_scroll_height,
+  remove_attribute,
+  remove_property,
+  scroll_into_view,
+  set_inner_html,
+  set_attribute,
+  set_property,
+}
+
+///|
+pub extend Element with IsNode::{append_child, as_node}

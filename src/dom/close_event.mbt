@@ -6,17 +6,17 @@ type CloseEvent
 pub impl IsEvent for CloseEvent
 
 ///|
-pub impl @js.Cast for CloseEvent with into(value) {
-  value |> ffi_to_close_event |> _.to_option()
+pub impl @js.Cast for CloseEvent with fn into(value) {
+  (value |> ffi_to_close_event).to_option()
 }
 
 ///|
-pub impl @js.Cast for CloseEvent with from(value) {
+pub impl @js.Cast for CloseEvent with fn from(value) {
   value |> js_identity
 }
 
 ///|
-pub extern "js" fn CloseEvent::get_code(self : Self) -> Int = "(e) => e.code"
+pub extern "js" fn CloseEvent::get_code(self : Self) -> Int32 = "(e) => e.code"
 
 ///|
 pub extern "js" fn CloseEvent::get_reason(self : Self) -> String = "(e) => e.reason"

@@ -6,12 +6,12 @@ type HTMLDialogElement
 pub impl IsEventTarget for HTMLDialogElement
 
 ///|
-pub impl @js.Cast for HTMLDialogElement with into(value) {
-  value |> ffi_to_html_dialog_element |> _.to_option()
+pub impl @js.Cast for HTMLDialogElement with fn into(value) {
+  (value |> ffi_to_html_dialog_element).to_option()
 }
 
 ///|
-pub impl @js.Cast for HTMLDialogElement with from(value) {
+pub impl @js.Cast for HTMLDialogElement with fn from(value) {
   value |> js_identity
 }
 
@@ -33,13 +33,13 @@ pub extern "js" fn HTMLDialogElement::return_value(self : Self) -> String = "(se
 ///|
 pub extern "js" fn HTMLDialogElement::close(
   self : Self,
-  return_value? : @js.Optional[String] = @js.Optional::undefined(),
+  return_value~ : @js.Optional[String] = @js.Optional::undefined(),
 ) = "(self,returnValue) => self.close(returnValue)"
 
 ///|
 pub extern "js" fn HTMLDialogElement::request_close(
   self : Self,
-  return_value? : @js.Optional[String] = @js.Optional::undefined(),
+  return_value~ : @js.Optional[String] = @js.Optional::undefined(),
 ) = "(self, returnValue) => self.requestClose(returnValue)"
 
 ///|

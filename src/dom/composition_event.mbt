@@ -9,12 +9,12 @@ pub impl IsEvent for CompositionEvent
 pub impl IsUIEvent for CompositionEvent
 
 ///|
-pub impl @js.Cast for CompositionEvent with into(value) {
-  value |> ffi_to_composition_event |> _.to_option()
+pub impl @js.Cast for CompositionEvent with fn into(value) {
+  (value |> ffi_to_composition_event).to_option()
 }
 
 ///|
-pub impl @js.Cast for CompositionEvent with from(value) {
+pub impl @js.Cast for CompositionEvent with fn from(value) {
   value |> js_identity
 }
 

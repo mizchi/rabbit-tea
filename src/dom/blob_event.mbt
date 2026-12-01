@@ -6,12 +6,12 @@ type BlobEvent
 pub impl IsEvent for BlobEvent
 
 ///|
-pub impl @js.Cast for BlobEvent with into(value) {
-  value |> ffi_to_blob_event |> _.to_option()
+pub impl @js.Cast for BlobEvent with fn into(value) {
+  (value |> ffi_to_blob_event).to_option()
 }
 
 ///|
-pub impl @js.Cast for BlobEvent with from(value) {
+pub impl @js.Cast for BlobEvent with fn from(value) {
   value |> js_identity
 }
 

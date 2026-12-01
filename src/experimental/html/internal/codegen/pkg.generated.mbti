@@ -6,23 +6,19 @@ package "Yoorkin/rabbit-tea/experimental/html/internal/codegen"
 // Errors
 
 // Types and methods
+#derive(Compare, Eq)
 type Attribute
-impl Compare for Attribute
-impl Eq for Attribute
-impl Show for Attribute
 
 type AttributeKind
-impl Show for AttributeKind
 
 type AttributeMeta
-impl Show for AttributeMeta
 
 pub(all) enum AttributeTarget {
   Global
   Element(Array[HtmlElement])
 }
-impl Show for AttributeTarget
 
+#derive(Compare, Eq)
 pub(all) enum HtmlElement {
   Html
   Head
@@ -143,9 +139,6 @@ pub(all) enum HtmlElement {
   Font
   Marquee
 }
-impl Compare for HtmlElement
-impl Eq for HtmlElement
-impl Show for HtmlElement
 
 pub struct HtmlMeta {
   html : HtmlElement
@@ -154,15 +147,11 @@ pub struct HtmlMeta {
 }
 
 type MbtParameter
-impl Show for MbtParameter
 
 type MbtParameterKind
-impl Show for MbtParameterKind
 
 type MbtType
-impl Show for MbtType
 
 // Type aliases
 
 // Traits
-

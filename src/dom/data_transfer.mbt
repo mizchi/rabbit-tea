@@ -15,8 +15,8 @@ pub extern "js" fn DataTransfer::items(self : Self) -> DataTransferItemList = "(
 pub extern "js" fn DataTransfer::set_drog_image(
   self : Self,
   image : Element,
-  x : Int,
-  y : Int,
+  x : Int32,
+  y : Int32,
 ) = "(t, image, x, y) => t.setDragImage(image, x, y)"
 
 ///|
@@ -24,10 +24,11 @@ pub extern "js" fn DataTransfer::set_drog_image(
 type DataTransferItemList
 
 ///|
-pub extern "js" fn DataTransferItemList::length(self : Self) -> Int = "(l) => l.length"
+pub extern "js" fn DataTransferItemList::length(self : Self) -> Int32 = "(l) => l.length"
 
 ///|
-pub extern "js" fn DataTransferItemList::op_get(self : Self, index : Int) = "(l, i) => l[i]"
+#alias("_[_]")
+pub extern "js" fn DataTransferItemList::item(self : Self, index : Int32) = "(l, i) => l[i]"
 
 ///|
 pub extern "js" fn DataTransferItemList::add(
@@ -37,7 +38,7 @@ pub extern "js" fn DataTransferItemList::add(
 ) = "(l, d, t) => l.add(d, t)"
 
 ///|
-pub extern "js" fn DataTransferItemList::remove(self : Self, index : Int) = "(l, i) => l.remove(i)"
+pub extern "js" fn DataTransferItemList::remove(self : Self, index : Int32) = "(l, i) => l.remove(i)"
 
 ///|
 pub extern "js" fn DataTransferItemList::clear(self : Self) = "(l) => l.clear()"

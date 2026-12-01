@@ -1,33 +1,30 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "Yoorkin/rabbit-tea/svg"
 
-import(
-  "Yoorkin/rabbit-tea/html"
-  "Yoorkin/rabbit-tea/internal/vdom"
-  "Yoorkin/rabbit-tea/variant"
-)
+import {
+  "Yoorkin/rabbit-tea/html",
+  "Yoorkin/rabbit-tea/internal/vdom",
+  "Yoorkin/rabbit-tea/variant",
+}
 
 // Values
-fn[Msg] attribute(String, String) -> Attribute[Msg]
+pub fn[Msg] attribute(String, String) -> Attribute[Msg]
 
-fn[M] from_string(String) -> @html.Html[M]
+pub fn[M] from_string(String) -> @html.Html[M]
 
-fn[M] node(String, Array[Attribute[M]], Array[Svg[M]]) -> Svg[M]
+pub fn[M] node(String, Array[Attribute[M]], Array[Svg[M]]) -> Svg[M]
 
-fn[M] property(String, @variant.Variant) -> Attribute[M]
+pub fn[M] property(String, @variant.Variant) -> Attribute[M]
 
-fn[M] svg(Array[Attribute[M]], Array[Svg[M]]) -> @html.Html[M]
+pub fn[M] svg(Array[Attribute[M]], Array[Svg[M]]) -> @html.Html[M]
 
 // Errors
 
 // Types and methods
 pub(all) struct Attribute[M](@vdom.Attribute[M])
-fn[M] Attribute::inner(Self[M]) -> @vdom.Attribute[M]
 
 pub(all) struct Svg[M](@vdom.Node[M])
-fn[M] Svg::inner(Self[M]) -> @vdom.Node[M]
 
 // Type aliases
 
 // Traits
-

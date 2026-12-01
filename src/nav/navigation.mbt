@@ -32,7 +32,10 @@ pub fn[M] reload() -> Cmd[M] {
 pub fn[M] push_url(url : String) -> Cmd[M] {
   fn(events : @cmd.Events[M]) {
     @dom.window().push_url(url)
-    guard (try? @url.parse(@dom.window().current_url())) is Ok(url)
+    guard! (Ok(@url.parse(@dom.window().current_url())) catch {
+        error => Err(error)
+      })
+      is Ok(url)
     events.trigger_url_changed(url)
   }
 }
@@ -44,7 +47,10 @@ pub fn[M] push_url(url : String) -> Cmd[M] {
 pub fn[M] replace_url(url : String) -> Cmd[M] {
   fn(events : @cmd.Events[M]) {
     @dom.window().replace_url(url)
-    guard (try? @url.parse(@dom.window().current_url())) is Ok(url)
+    guard! (Ok(@url.parse(@dom.window().current_url())) catch {
+        error => Err(error)
+      })
+      is Ok(url)
     events.trigger_url_changed(url)
   }
 }

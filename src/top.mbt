@@ -1,8 +1,8 @@
 ///|
-pub typealias @cmd.(Cmd, Command)
+pub using @cmd {type Cmd, type Command}
 
 ///|
-pub fnalias @cmd.(none, batch, task, perform, attempt)
+pub using @cmd {none, batch, task, perform, attempt}
 
 ///|
 /// Start the application.
@@ -20,7 +20,7 @@ pub fn[Model, Message] startup(
   model~ : Model,
   update~ : (Message, Model) -> (Cmd[Message], Model),
   view~ : (Model) -> @html.Html[Message],
-  mount? : String = "app",
+  mount~ : String = "app",
 ) -> Unit {
   @dom.document()
   .get_element_by_id(mount)
@@ -29,7 +29,7 @@ pub fn[Model, Message] startup(
   let mut sandbox = None
   let mut curr_dom = @vdom.node("div", [], [])
   fn after_update(html : @html.Html[Message]) {
-    guard sandbox is Some(sandbox)
+    guard! sandbox is Some(sandbox)
     let new_dom = html.to_virtual_dom()
     new_dom.patch(curr_dom, sandbox, mount~)
     curr_dom = new_dom
@@ -52,7 +52,7 @@ pub fn[Model, Msg] application(
   view~ : (Model) -> @html.Html[Msg],
   url_changed? : (@url.Url) -> Msg,
   url_request? : (@url.UrlRequest) -> Msg,
-  mount? : String = "app",
+  mount~ : String = "app",
 ) -> Unit {
   @dom.document()
   .get_element_by_id(mount)
@@ -61,13 +61,16 @@ pub fn[Model, Msg] application(
   let mut sandbox_ref = None
   let mut curr_dom = @vdom.node("div", [], [])
   fn after_update(html : @html.Html[Msg]) {
-    guard sandbox_ref is Some(sandbox)
+    guard! sandbox_ref is Some(sandbox)
     let new_dom = html.to_virtual_dom()
     new_dom.patch(curr_dom, sandbox, mount~)
     curr_dom = new_dom
   }
 
-  guard (try? @url.parse(@dom.window().current_url())) is Ok(url)
+  guard! (Ok(@url.parse(@dom.window().current_url())) catch {
+      error => Err(error)
+    })
+    is Ok(url)
   let (cmd, model) = initialize(url)
   let sandbox = @browser.Sandbox::new(
     model,
@@ -78,5 +81,6 @@ pub fn[Model, Msg] application(
     url_changed?,
   )
   sandbox_ref = Some(sandbox)
-  sandbox..launch(cmd)..refresh()
+  sandbox.launch(cmd)
+  sandbox.refresh()
 }

@@ -55,43 +55,46 @@ fn Attribute::get_handler_wrapper(x : Self) -> String? {
 
 ///|
 fn generate_wrapper(html : HtmlMeta) -> String {
-  let attrs = attribute_meta_list.filter(x => match x.target {
-    Global =>
-      match x.attr_kind {
-        EventHandlerAttribute => x.attribute.get_handler_wrapper() is Some(_)
-        _ => true
-      }
-    Element(elems) if elems.contains(html.html) =>
-      match x.attr_kind {
-        EventHandlerAttribute => x.attribute.get_handler_wrapper() is Some(_)
-        _ => true
-      }
-    _ => false
+  let attrs = attribute_meta_list.filter(x => {
+    match x.target {
+      Global =>
+        match x.attr_kind {
+          EventHandlerAttribute => x.attribute.get_handler_wrapper() is Some(_)
+          _ => true
+        }
+      Element(elems) if elems.contains(html.html) =>
+        match x.attr_kind {
+          EventHandlerAttribute => x.attribute.get_handler_wrapper() is Some(_)
+          _ => true
+        }
+      _ => false
+    }
   })
   let params = attrs.map(x => generate_param(x.parameter)).join(", ")
   let optional_args = attrs
     .filter(is_optional)
-    .map(x => match x.attr_kind {
-      StringAttribute =>
-        "\{x.parameter.argument}.map(attribute(\"\{x.name}\", _))"
-      BooleanAttribute =>
-        "if \{x.parameter.argument} { Some(attribute(\"\{x.name}\", \"\")) } else { None }"
-      EventHandlerAttribute =>
-        "\{x.parameter.argument}.map(\{x.attribute.get_handler_wrapper().unwrap()}(_))"
-      StringProperty =>
-        "\{x.parameter.argument}.map(x => property(\"\{x.name}\", String(x)))"
-      // DoubleProperty => 
-      //   "\{x.parameter.argument}.map(x => property(\"\{x.name}\", Floating(x)))"
+    .map(x => {
+      match x.attr_kind {
+        StringAttribute =>
+          "\{x.parameter.argument}.map(value => attribute(\"\{x.name}\", value))"
+        BooleanAttribute =>
+          "if \{x.parameter.argument} { Some(attribute(\"\{x.name}\", \"\")) } else { None }"
+        EventHandlerAttribute =>
+          "\{x.parameter.argument}.map(\{x.attribute.get_handler_wrapper().unwrap()})"
+        StringProperty =>
+          "\{x.parameter.argument}.map(x => property(\"\{x.name}\", String(x)))"
+        //   "\{x.parameter.argument}.map(x => property(\"\{x.name}\", Floating(x)))"
+      }
     })
     .join(", ")
   let positional_args = attrs
-    .filter(x => not(is_optional(x)))
+    .filter(x => !is_optional(x))
     .map(x => {
       let value_expr = match x.attr_kind {
         StringAttribute => "attribute(\"\{x.name}\", \{x.parameter.argument})"
         BooleanAttribute => panic()
         EventHandlerAttribute =>
-          "\{x.attribute.get_handler_wrapper().unwrap()}(_)"
+          "\{x.attribute.get_handler_wrapper().unwrap()}(\{x.parameter.argument})"
         StringProperty =>
           "property(\"\{x.name}\", String(\{x.parameter.argument}))"
       }
