@@ -1,6 +1,6 @@
 name = "Yoorkin/rabbit-tea"
 
-version = "0.10.10"
+version = "0.10.12"
 
 import {
   "moonbit-community/js-ffi@0.4.3",
